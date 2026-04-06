@@ -1,0 +1,1 @@
+--All tables managed by django migrations

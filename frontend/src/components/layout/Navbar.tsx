@@ -1,0 +1,85 @@
+import { useState } from "react";
+import { useNavigate, useLocation } from "react-router";
+import { useAuth } from "../../context/authContext";
+import ProfileDrawer from "./ProfileDrawer";
+const NAV_LINKS = [
+  { label: "Lobby",       path: "/"            },
+  { label: "Friends",     path: "/friends"     },
+  { label: "Leaderboard", path: "/leaderboard" },
+];
+
+const Navbar = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { user }  = useAuth();
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  const userInitials = (user?.username || user?.email || "??").slice(0, 2).toUpperCase();
+
+  return (
+    <>
+      <header className="sticky top-0 z-50 border-b border-(--dashboard-border) bg-[rgba(14,14,14,0.85)] backdrop-blur-md">
+        <div className="mx-auto flex w-full max-w-360 items-center justify-between gap-3 px-4 py-3">
+
+          
+          <div className="flex items-center gap-3">
+            <button
+              className="cursor-pointer flex items-center gap-2 text-(--dashboard-primary)"
+              onClick={() => navigate("/")}
+              type="button"
+            >
+              <span className="text-xl font-black tracking-tight text-white">Pingle</span>
+            </button>
+
+            <nav className="hidden items-center gap-6 pl-6 md:flex">
+              {NAV_LINKS.map(({ label, path }) => {
+                const active = location.pathname === path;
+                return (
+                  <button
+                    key={path}
+                    className={
+                      active
+                        ? "cursor-pointer border-b-2 border-(--dashboard-primary) pb-1 text-sm font-semibold text-white"
+                        : "cursor-pointer pb-1 text-sm font-medium text-slate-400 transition-colors hover:text-white"
+                    }
+                    onClick={() => navigate(path)}
+                    type="button"
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
+
+          
+          <div className="flex items-center gap-3">
+
+            <button
+              className="cursor-pointer grid size-8 place-items-center overflow-hidden rounded-full bg-(--dashboard-primary) text-xs font-bold text-white shadow-[0_0_14px_rgba(90,90,246,0.35)] transition-transform hover:scale-105"
+              onClick={() => setDrawerOpen(true)}
+              type="button"
+              aria-label="Profile menu"
+            >
+              {user?.avatar ? (
+                <img
+                  alt="User avatar"
+                  className="size-full object-cover"
+                  src={user.avatar}
+                  onError={(e) => { (e.target as HTMLImageElement).src = "/profile.jpg"; }}
+                />
+              ) : (
+                userInitials
+              )}
+            </button>
+          </div>
+
+        </div>
+      </header>
+
+      <ProfileDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
+    </>
+  );
+};
+
+export default Navbar;
